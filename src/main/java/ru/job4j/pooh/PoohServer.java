@@ -3,7 +3,6 @@ package ru.job4j.pooh;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -34,24 +33,7 @@ public class PoohServer {
                             var action = details[0];
                             var name = details[1];
                             var text = details[2];
-                            if (action.equals("intro")) {
-                                if (name.equals("queue")) {
-                                    queueSchema.addReceiver(
-                                            new SocketReceiver(text, new PrintWriter(out))
-                                    );
-                                }
-                                if (name.equals("topic")) {
-                                    topicSchema.addReceiver(
-                                            new SocketReceiver(text, new PrintWriter(out))
-                                    );
-                                }
-                            }
-                            if (action.equals("queue")) {
-                                queueSchema.publish(new Message(name, text));
-                            }
-                            if (action.equals("topic")) {
-                                topicSchema.publish(new Message(name, text));
-                            }
+                            makeAction(action, name, text, out);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -63,7 +45,28 @@ public class PoohServer {
         }
     }
 
-    public static void main(String[] args) throws Exception {
+    private void makeAction(String action, String name, String text, OutputStream out) {
+        if (action.equals("intro")) {
+            if (name.equals("queue")) {
+                queueSchema.addReceiver(
+                        new SocketReceiver(text, new PrintWriter(out))
+                );
+            }
+            if (name.equals("topic")) {
+                topicSchema.addReceiver(
+                        new SocketReceiver(text, new PrintWriter(out))
+                );
+            }
+        }
+        if (action.equals("queue")) {
+            queueSchema.publish(new Message(name, text));
+        }
+        if (action.equals("topic")) {
+            topicSchema.publish(new Message(name, text));
+        }
+    }
+
+    public static void main(String[] args) {
         var pooh = new PoohServer();
         pooh.runSchemas();
         pooh.runServer();
